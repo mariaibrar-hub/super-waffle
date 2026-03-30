@@ -1,0 +1,35 @@
+<!-- templates/welcome.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbon Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <nav class="navbar" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px;">
+    <div style="font-weight:600;">
+      {% if session.get('username') %}
+        Logged in as {{ session.get('username') }}
+      {% endif %}
+    </div>
+    <form action="{{ url_for('logout') }}" method="post" style="margin:0;">
+      <button class="logout-btn" type="submit">Sign Out</button>
+    </form>
+  </nav>
+
+  <main class="dashboard">
+    <h2>Welcome to CarbonTrack</h2>
+    <p>Choose an option below to get started.</p>
+
+    <section class="dashboard-buttons">
+      <a class="card" href="{{ url_for('log_activity') }}">Log Activity</a>
+      <a class="card" href="{{ url_for('view_emissions') }}">View Emissions</a>
+      <a class="card" href="{{ url_for('tips') }}">Sustainability Tips</a>
+      <a class="card" href="{{ url_for('leaderboard') }}">Leaderboard</a>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,197 @@
+/* static/style.css */
+
+/* ---------- Theme ---------- */
+:root{
+  --bg: #2e0f4f;        /* page purple */
+  --panel: #0b0b12;     /* black panel */
+  --panel2: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.10);
+  --text: rgba(255,255,255,0.92);
+  --muted: rgba(255,255,255,0.60);
+  --purple: #7c3aed;
+  --purple2: #a78bfa;
+  --shadow: 0 12px 28px rgba(0,0,0,0.55);
+}
+
+*{ box-sizing: border-box; }
+body{
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* ---------- Login / Signup ---------- */
+body.login-page{
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-box{
+  background: var(--panel);
+  padding: 46px 52px;
+  border-radius: 14px;
+  width: min(420px, 92vw);
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.login-box h2{
+  margin: 0 0 24px;
+  color: var(--text);
+  font-size: 28px;
+}
+
+.login-box form{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-box input{
+  width: 100%;
+  padding: 12px 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(167,139,250,0.30);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  outline: none;
+}
+
+.login-box input::placeholder{
+  color: rgba(255,255,255,0.45);
+}
+
+.login-box input:focus{
+  border-color: rgba(167,139,250,0.60);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.20);
+}
+
+.login-box button{
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+  font-size: 16px;
+  background: var(--purple);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s ease, background 0.2s ease;
+}
+
+.login-box button:hover{
+  filter: brightness(1.06);
+}
+
+.login-box button:active{
+  transform: scale(0.98);
+}
+
+/* ---------- Navbar ---------- */
+.navbar{
+  background: rgba(11,11,18,0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.navbar ul{
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar a{
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.navbar a:hover{
+  color: var(--purple2);
+}
+
+.logout-btn{
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.logout-btn:hover{
+  border-color: rgba(167,139,250,0.50);
+  background: rgba(124,58,237,0.16);
+}
+
+/* ---------- Welcome / Dashboard ---------- */
+.dashboard{
+  text-align: center;
+  padding: 58px 18px 20px;
+}
+
+.dashboard h2{
+  margin: 0;
+  font-size: 36px;
+  color: var(--text);
+}
+
+.dashboard p{
+  margin: 10px auto 0;
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.dashboard-buttons{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  max-width: 1100px;
+  margin: 36px auto 0;
+  padding: 0 18px 70px;
+}
+
+.card{
+  background: var(--panel2);
+  padding: 22px 18px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  border: 1px solid var(--border);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.card:hover{
+  transform: translateY(-4px);
+  border-color: rgba(167,139,250,0.45);
+  background: rgba(124,58,237,0.16);
+}
+
+@media (max-width: 900px){
+  .dashboard-buttons{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px){
+  .dashboard-buttons{ grid-template-columns: 1fr; }
+}

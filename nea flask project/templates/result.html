@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .result-card {
+            background: #0b0b12;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 40px 48px;
+            max-width: 520px;
+            margin: 60px auto;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+        }
+        .result-card h1 {
+            font-size: 24px;
+            color: rgba(255,255,255,0.92);
+            margin: 0 0 28px;
+        }
+        .emission-highlight {
+            background: rgba(124,58,237,0.18);
+            border: 1px solid rgba(167,139,250,0.30);
+            border-radius: 10px;
+            padding: 20px 22px;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .emission-highlight .value {
+            font-size: 40px;
+            font-weight: 700;
+            color: #a78bfa;
+        }
+        .emission-highlight .label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.50);
+            margin-top: 4px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 15px;
+        }
+        .detail-row:last-of-type { border-bottom: none; }
+        .detail-row .key { color: rgba(255,255,255,0.45); }
+        .detail-row .val { color: rgba(255,255,255,0.85); font-weight: 500; }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        .btn-row a {
+            flex: 1;
+            display: block;
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: filter 0.2s;
+        }
+        .btn-primary  { background: #7c3aed; color: white; border: 1px solid rgba(255,255,255,0.10); }
+        .btn-secondary { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.10); }
+        .btn-row a:hover { filter: brightness(1.10); }
+    </style>
+</head>
+<body>
+    <nav class="navbar" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px;">
+        <div style="font-weight:600;">
+            {% if session.get('username') %}
+                Logged in as {{ session.get('username') }}
+            {% endif %}
+        </div>
+        <div style="display:flex; gap:14px; align-items:center;">
+            <a href="{{ url_for('welcome') }}" style="color:rgba(255,255,255,0.70); text-decoration:none; font-size:14px;">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" style="margin:0;">
+                <button class="logout-btn" type="submit">Sign Out</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="result-card">
+        <h1>Activity Saved</h1>
+
+        <div class="emission-highlight">
+            <div class="value">{{ total_emissions }} kg</div>
+            <div class="label">CO₂e from this activity</div>
+        </div>
+
+        <div class="detail-row">
+            <span class="key">Activity</span>
+            <span class="val">{{ activity_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Category</span>
+            <span class="val">{{ category_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Date</span>
+            <span class="val">{{ date_logged }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Quantity stored</span>
+            <span class="val">{{ stored_quantity }} {{ unit_name }}</span>
+        </div>
+
+        <div class="btn-row">
+            <a href="{{ url_for('log_activity') }}" class="btn-primary">Log another</a>
+            <a href="{{ url_for('view_emissions') }}" class="btn-secondary">View emissions</a>
+        </div>
+    </div>
+</body>
+</html>

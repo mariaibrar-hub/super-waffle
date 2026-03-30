@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .page-content {
+            max-width: 680px;
+            margin: 48px auto;
+            padding: 0 18px 60px;
+        }
+        .page-content h1 {
+            font-size: 28px;
+            color: rgba(255,255,255,0.92);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.45);
+            margin: 0 0 32px;
+        }
+        .board {
+            background: #0b0b12;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .board-header {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px;
+            padding: 12px 24px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: rgba(255,255,255,0.40);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .board-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px;
+            padding: 14px 24px;
+            font-size: 15px;
+            color: rgba(255,255,255,0.80);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            align-items: center;
+            transition: background 0.15s;
+        }
+        .board-row:last-child { border-bottom: none; }
+        .board-row:hover { background: rgba(124,58,237,0.07); }
+        .board-row.current-user {
+            background: rgba(124,58,237,0.18);
+            border-left: 3px solid #7c3aed;
+        }
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .rank-1     { background: #f59e0b; color: #1a0a00; }
+        .rank-2     { background: #94a3b8; color: #0b0b12; }
+        .rank-3     { background: #b45309; color: #fff; }
+        .rank-other { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.70); }
+        .username-cell { font-weight: 500; }
+        .you-tag {
+            margin-left: 8px;
+            font-size: 11px;
+            background: rgba(124,58,237,0.35);
+            color: #c4b5fd;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .emissions-cell {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255,255,255,0.60);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.35);
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px;">
+        <div style="font-weight:600;">
+            {% if session.get('username') %}
+                Logged in as {{ session.get('username') }}
+            {% endif %}
+        </div>
+        <div style="display:flex; gap:14px; align-items:center;">
+            <a href="{{ url_for('welcome') }}" style="color:rgba(255,255,255,0.70); text-decoration:none; font-size:14px;">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" style="margin:0;">
+                <button class="logout-btn" type="submit">Sign Out</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <h1>Leaderboard</h1>
+        <p class="subtitle">Ranked by total CO₂e. Lowest emissions wins!.</p>
+
+        <div class="board">
+            {% if rankings %}
+                <div class="board-header">
+                    <span>Rank</span>
+                    <span>User</span>
+                    <span style="text-align:right;">Total (kg CO₂e)</span>
+                </div>
+
+                {% for row in rankings %}
+                    <div class="board-row {% if row.Username == current_username %}current-user{% endif %}">
+                        <span>
+                            {% if row.RankPosition == 1 %}
+                                <span class="rank-badge rank-1">1</span>
+                            {% elif row.RankPosition == 2 %}
+                                <span class="rank-badge rank-2">2</span>
+                            {% elif row.RankPosition == 3 %}
+                                <span class="rank-badge rank-3">3</span>
+                            {% else %}
+                                <span class="rank-badge rank-other">{{ row.RankPosition }}</span>
+                            {% endif %}
+                        </span>
+                        <span class="username-cell">
+                            {{ row.Username }}
+                            {% if row.Username == current_username %}
+                                <span class="you-tag">you</span>
+                            {% endif %}
+                        </span>
+                        <span class="emissions-cell">{{ row.TotalEmissions }}</span>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="empty-state">
+                    No activity has been logged yet. Be the first to add an activity!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

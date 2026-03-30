@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Emissions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        .page-content {
+            max-width: 820px;
+            margin: 48px auto;
+            padding: 0 18px 60px;
+        }
+        .page-content h1 {
+            font-size: 28px;
+            color: rgba(255,255,255,0.92);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.45);
+            margin: 0 0 24px;
+        }
+        .chart-card {
+            background: #0b0b12;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 28px 32px;
+            margin-bottom: 28px;
+        }
+        .chart-card h2 {
+            font-size: 16px;
+            color: rgba(255,255,255,0.65);
+            margin: 0 0 22px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+        .chart-card img {
+            width: 100%;
+            border-radius: 8px;
+        }
+        .pie-wrap {
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.35);
+            font-size: 15px;
+        }
+        .export-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .export-buttons .logout-btn {
+            min-width: 160px;
+        }
+
+        /* period filter buttons */
+        .period-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .period-btn {
+            padding: 7px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.10);
+            color: rgba(255,255,255,0.65);
+            background: rgba(255,255,255,0.04);
+        }
+        .period-btn.active {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: #fff;
+        }
+        .period-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* national average legend note */
+        .legend-note {
+            font-size: 12px;
+            color: rgba(255,255,255,0.30);
+            margin-top: 12px;
+        }
+
+        /* comparison table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        .comparison-table th {
+            text-align: left;
+            color: rgba(255,255,255,0.35);
+            font-weight: 500;
+            padding: 6px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .comparison-table td {
+            padding: 10px 10px;
+            color: rgba(255,255,255,0.75);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .diff-below { color: #4ade80; font-weight: 600; }
+        .diff-above { color: #f87171; font-weight: 600; }
+        .source-note {
+            font-size: 11px;
+            color: rgba(255,255,255,0.25);
+            margin-top: 12px;
+        }
+        .source-note a {
+            color: rgba(167,139,250,0.60);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px;">
+        <div style="font-weight:600;">
+            {% if session.get('username') %}
+                Logged in as {{ session.get('username') }}
+            {% endif %}
+        </div>
+        <div style="display:flex; gap:14px; align-items:center;">
+            <a href="{{ url_for('welcome') }}" style="color:rgba(255,255,255,0.70); text-decoration:none; font-size:14px;">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" style="margin:0;">
+                <button class="logout-btn" type="submit">Sign Out</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <h1>Your Emissions</h1>
+        <p class="subtitle">A breakdown of the CO₂e you have logged so far.</p>
+
+        <!-- period filter -->
+        <div class="period-row">
+            <a href="{{ url_for('view_emissions', period='daily') }}"
+               class="period-btn {% if period == 'daily' %}active{% endif %}">Daily</a>
+            <a href="{{ url_for('view_emissions', period='weekly') }}"
+               class="period-btn {% if period == 'weekly' %}active{% endif %}">Weekly</a>
+            <a href="{{ url_for('view_emissions', period='monthly') }}"
+               class="period-btn {% if period == 'monthly' %}active{% endif %}">Monthly</a>
+        </div>
+
+        {% if bar_chart_url %}
+            <div class="chart-card">
+                <h2>
+                    {% if period == 'weekly' %}Weekly
+                    {% elif period == 'monthly' %}Monthly
+                    {% else %}Daily
+                    {% endif %}
+                    Emissions (kg CO₂e)
+                </h2>
+                <img id="barChartImage" src="{{ bar_chart_url }}" alt="Emissions bar chart">
+                <p class="legend-note">
+                    &#8212;&#8212; Dashed amber line = UK national average for the same period
+                    (Source: DEFRA, UK Carbon Footprint to 2022)
+                </p>
+
+                <div class="export-buttons">
+                    <button class="logout-btn" type="button" onclick="exportImageChart('barChartImage', 'daily_emissions', 'png')">
+                        Export as PNG
+                    </button>
+                    <button class="logout-btn" type="button" onclick="exportImageChart('barChartImage', 'daily_emissions', 'pdf')">
+                        Export as PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- national average comparison table -->
+            {% if comparison %}
+            <div class="chart-card">
+                <h2>vs. UK National Average</h2>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Your total (kg)</th>
+                            <th>UK avg per year (kg)</th>
+                            <th>Difference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in comparison %}
+                        <tr>
+                            <td>{{ row.category }}</td>
+                            <td>{{ row.user_total }}</td>
+                            <td>{{ row.national_annual }}</td>
+                            <td class="{% if row.difference < 0 %}diff-below{% else %}diff-above{% endif %}">
+                                {% if row.difference < 0 %}
+                                    {{ row.difference }} ✓
+                                {% else %}
+                                    +{{ row.difference }} ↑
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="source-note">
+                    Green = below UK average &nbsp;|&nbsp; Red = above UK average<br>
+                    Source: <a href="https://www.gov.uk/government/statistics/uks-carbon-footprint" target="_blank">
+                        DEFRA, UK and England's Carbon Footprint to 2022
+                    </a>
+                </p>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div class="chart-card">
+                <div class="empty-state">No activity logged yet. Head to Log Activity to get started.</div>
+            </div>
+        {% endif %}
+
+        {% if pie_labels %}
+            <div class="chart-card">
+                <h2>Emissions by Category</h2>
+                <div class="pie-wrap">
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+                <div class="export-buttons">
+                    <button class="logout-btn" type="button" onclick="exportCanvasChart('pieChart', 'emissions_by_category', 'png')">
+                        Export as PNG
+                    </button>
+                    <button class="logout-btn" type="button" onclick="exportCanvasChart('pieChart', 'emissions_by_category', 'pdf')">
+                        Export as PDF
+                    </button>
+                </div>
+            </div>
+
+            <script>
+                var ctx = document.getElementById("pieChart").getContext("2d");
+                var labels = {{ pie_labels | tojson }};
+                var values = {{ pie_values | tojson }};
+
+                var pieChart = new Chart(ctx, {
+                    type: "pie",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: ["#7c3aed", "#06b6d4", "#10b981", "#f59e0b"],
+                            borderColor: "#0b0b12",
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: "rgba(255,255,255,0.75)",
+                                    font: { size: 14 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return " " + ctx.label + ": " + ctx.parsed.toFixed(3) + " kg CO\u2082e";
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            </script>
+        {% endif %}
+    </div>
+
+    <script>
+        function downloadURI(uri, filename) {
+            const link = document.createElement("a");
+            link.href = uri;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportCanvasChart(canvasId, filename, format) {
+            const originalCanvas = document.getElementById(canvasId);
+
+            const tempCanvas = document.createElement("canvas");
+            const tempCtx = tempCanvas.getContext("2d");
+
+            tempCanvas.width = originalCanvas.width;
+            tempCanvas.height = originalCanvas.height;
+
+            tempCtx.fillStyle = "#0b0b12";
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            tempCtx.drawImage(originalCanvas, 0, 0);
+
+            const imageData = tempCanvas.toDataURL("image/png");
+
+            if (format === "png") {
+                downloadURI(imageData, filename + ".png");
+            } else if (format === "pdf") {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: tempCanvas.width > tempCanvas.height ? "landscape" : "portrait",
+                    unit: "px",
+                    format: [tempCanvas.width, tempCanvas.height]
+                });
+                pdf.addImage(imageData, "PNG", 0, 0, tempCanvas.width, tempCanvas.height);
+                pdf.save(filename + ".pdf");
+            }
+        }
+
+        function exportImageChart(imageId, filename, format) {
+            const img = document.getElementById(imageId);
+
+            const tempCanvas = document.createElement("canvas");
+            const tempCtx = tempCanvas.getContext("2d");
+
+            const width = img.naturalWidth || img.width;
+            const height = img.naturalHeight || img.height;
+
+            tempCanvas.width = width;
+            tempCanvas.height = height;
+
+            tempCtx.fillStyle = "#ffffff";
+            tempCtx.fillRect(0, 0, width, height);
+            tempCtx.drawImage(img, 0, 0, width, height);
+
+            const imageData = tempCanvas.toDataURL("image/png");
+
+            if (format === "png") {
+                downloadURI(imageData, filename + ".png");
+            } else if (format === "pdf") {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: width > height ? "landscape" : "portrait",
+                    unit: "px",
+                    format: [width, height]
+                });
+                pdf.addImage(imageData, "PNG", 0, 0, width, height);
+                pdf.save(filename + ".pdf");
+            }
+        }
+    </script>
+</body>
+</html>

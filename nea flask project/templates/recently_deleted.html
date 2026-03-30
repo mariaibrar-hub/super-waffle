@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recently Deleted</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0b0b12;
+      color: #ebebeb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #a78bfa;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #999999;
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+    }
+
+    .empty-state {
+      background-color: #1a1a2e;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      padding: 40px;
+      text-align: center;
+      color: #999999;
+      font-size: 0.95rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #1a1a2e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    thead {
+      background-color: #12122a;
+    }
+
+    th {
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a78bfa;
+      border-bottom: 1px solid #2a2a3a;
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: #ebebeb;
+      border-bottom: 1px solid #2a2a3a;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #1f1f3a;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: #2a2a3a;
+      color: #a78bfa;
+    }
+
+    .deleted-at {
+      color: #999999;
+      font-size: 0.8rem;
+    }
+
+    .btn-restore {
+      display: inline-block;
+      padding: 6px 16px;
+      background-color: #7c3aed;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-restore:hover {
+      background-color: #6d28d9;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 28px;
+      color: #a78bfa;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Recently Deleted</h1>
+    <p class="subtitle">
+      Entries deleted in the last 30 days can be restored.
+      After 30 days they are permanently removed.
+    </p>
+
+    {% if entries %}
+      <table>
+        <thead>
+          <tr>
+            <th>Activity</th>
+            <th>Category</th>
+            <th>Emissions (kg CO&#x2082;e)</th>
+            <th>Date Logged</th>
+            <th>Deleted At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr>
+            <td>{{ entry.ActivityName }}</td>
+            <td><span class="badge">{{ entry.CategoryName }}</span></td>
+            <td>{{ entry.TotalEmissions }}</td>
+            <td>{{ entry.DateLogged }}</td>
+            <td class="deleted-at">{{ entry.deleted_at.strftime('%d %b %Y, %H:%M') if entry.deleted_at else '—' }}</td>
+            <td>
+              <form method="POST" action="/restore_entry/{{ entry.LogID }}">
+                <button type="submit" class="btn-restore">Restore</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">
+        No recently deleted entries. Anything you delete will appear here for 30 days.
+      </div>
+    {% endif %}
+
+    <a href="/view_emissions" class="back-link">&#8592; Back to My Emissions</a>
+  </div>
+</body>
+</html>
